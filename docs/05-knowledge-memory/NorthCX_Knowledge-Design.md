@@ -23,7 +23,7 @@ Keyword search with Postgres full-text ranking (in memory: a simple BM25-style s
 
 ## API
 `knowledge:read` (every internal role except `channel`) and `knowledge:write` (`developer`, `admin`).
-- `GET/POST /v1/knowledge/sources`
+- `GET/POST /v1/knowledge/sources`; `PUT /v1/knowledge/sources/{id}` changes the name and the freshness limit, which then counts for the documents already there
 - `PUT /v1/knowledge/sources/{id}/documents/{external_id}` upsert (skipped when the hash is unchanged); `DELETE` removes the document and its passages
 - `GET /v1/knowledge/documents?source=&stale=` listing with freshness
 - `GET /v1/knowledge/search?q=&source=` for testing retrieval

@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added
+- `PUT /v1/knowledge/sources/{id}` (permission `knowledge:write`) changes a knowledge source's name and freshness limit. Before, the only way was to delete the source with its documents and make it again. The audit log keeps the old and new values.
+
 ### Changed (README with a recorded demo, 2026-12-23)
 - The README is shorter and starts with a recording of the real product: a refund waiting for approval, a person taking over a conversation, and a failed test keeping Publish locked. The recordings and a 55-second video are in `docs/assets/demo/`. The banner is animated, stands still for people who ask for reduced motion, and no longer says the product is built on one AI provider.
 
