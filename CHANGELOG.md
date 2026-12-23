@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added (NorthCX as an MCP server, 2026-12-23)
+- `POST /v1/mcp`: an outside assistant can use the staff read tools (search and read conversations, hand-offs, approvals waiting, figures, knowledge, a summary, a draft reply) over MCP with an ordinary NorthCX key. The key's role and the staff policy decide which tools it sees; results are masked and each use is audited as it is in the Pilot. Write tools are not offered, and channel keys and keys limited to some agents are refused.
+
 ### Added
 - `PUT /v1/knowledge/sources/{id}` (permission `knowledge:write`) changes a knowledge source's name and freshness limit. Before, the only way was to delete the source with its documents and make it again. The audit log keeps the old and new values.
 

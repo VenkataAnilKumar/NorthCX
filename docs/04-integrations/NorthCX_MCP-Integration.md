@@ -92,3 +92,14 @@ Order: 2.1, 2.2, 2.3, 2.4, 2.6. MCP connections are a feature an operator can us
 
 ## 7. Decisions to record
 200 adopt the `mcp` SDK behind a wrapper as a named exception to decision 199 (the owner approved it on 2026-11-19; new dependencies named in the decision); 201 an MCP write needs approval and trust is the operator's, per connection; 202 the server's schema as the tool's input without changing `Tool`, and `Tool.untrusted_output` (built in WP 2.2).
+
+## 8. NorthCX as an MCP server
+Built on 2026-12-23 (decision 209). For a person who works in another assistant (a chat workspace, a desktop client) and wants to ask it about their NorthCX installation.
+
+- **Connect:** address `https://<your NorthCX>/v1/mcp`, Streamable HTTP, header `Authorization: Bearer <a NorthCX key>`. Issue a key with the lowest role that is enough; `viewer` can use every tool below.
+- **Tools:** `search_conversations`, `get_conversation`, `list_handoffs`, `list_approvals`, `insights_overview`, `summarise_conversation`, `draft_reply` and `search_knowledge`. A tool appears only if the key's role holds its permission and the staff policy allows it.
+- **Not offered:** anything that writes. An approval is still decided by a person in NorthCX, and nothing is sent to a customer.
+- **Refused:** a missing or wrong key (401); a channel key or a key limited to some agents (403).
+- **Safety:** results are masked and configured secrets are removed, as in the Pilot; each use writes a `workspace.tool` audit entry under the key's name. Masked conversation text does leave NorthCX for the assistant that asked, and for the model behind it, so give a key only to an assistant you would trust with that text.
+- **Check:** `src/backend/tests/test_mcp_server.py` connects NorthCX's own MCP client to the endpoint on the 2026-07-28 revision and on the earlier handshake.
+- **Not built:** OAuth sign-in for MCP clients that cannot send a header.

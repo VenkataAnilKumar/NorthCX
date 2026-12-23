@@ -109,7 +109,7 @@ Can start any time after Phase 1. Stages 1 to 4 are written in `../11-operations
 | 7.3 | Cut the release; a case study | Published with denominators | |
 
 ### Later (after D1)
-A managed offering (dedicated instances first), NorthCX as an MCP server, more connectors, a voice partner setup, metering and billing, single sign-on through SAML or a documented OpenID Connect bridge, the Workspace and packaged CX agents as products.
+A managed offering (dedicated instances first), more connectors, a voice partner setup, metering and billing, single sign-on through SAML or a documented OpenID Connect bridge, the Workspace and packaged CX agents as products.
 
 ## 3. Order and dependencies
 ```
