@@ -7,6 +7,10 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ### Fixed (knowledge review dates in the audit log, 2026-12-23)
 - Saving a document again with the same text and a new `sourceUpdatedAt` (marking it as reviewed) now writes a `knowledge.document.review` audit entry with the old and the new date. The date changed before without a record. Sending the same date again is still not an event.
 
+### Docs (2026-12-23)
+- `CLAUDE.md` and the Agent Platform design no longer say that nothing is built and that no real model has been run: phases 0 to 6 are built, and one small local model has run the shipped scenarios without qualifying.
+- The Admin platform design says what is built and what is missing on each screen, checked against the code; it said almost nothing was built. The Guided Studio document no longer says that no real model has been run.
+
 ### Security (pypdf 7.2.0, 2026-12-23)
 - PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
 
