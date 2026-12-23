@@ -21,6 +21,7 @@ from starlette.types import Receive, Scope, Send
 from .agent import Tool, ToolContext
 
 MAX_REQUEST_BYTES = 256 * 1024
+PILOT_ONLY = {"recall_preferences"}  # the person's notes to the Pilot; an outside assistant has its own memory
 log = logging.getLogger("northcx.mcp_server")
 
 INSTRUCTIONS = ("Read-only access to a NorthCX installation: customer conversations (masked), hand-offs, approvals waiting for a person, figures and knowledge. "
@@ -33,7 +34,7 @@ def _text(body: str, error: bool = False) -> CallToolResult:
 
 def build_server(runtime: Any, ws: Any, actor: Any, person_id: str) -> Server[Any]:
     """The server one person sees."""
-    tools: dict[str, Tool] = {t.name: t for t in ws.permitted_tools(actor) if t.effect == "read"}
+    tools: dict[str, Tool] = {t.name: t for t in ws.permitted_tools(actor) if t.effect == "read" and t.name not in PILOT_ONLY}
 
     async def on_list_tools(_ctx: Any, _params: Any) -> ListToolsResult:
         return ListToolsResult(tools=[McpTool(name=t.name, description=t.description, input_schema=t.input_model.model_json_schema(),

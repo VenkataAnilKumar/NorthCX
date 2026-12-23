@@ -7,6 +7,7 @@ from northcx.access import AccessControl
 from northcx.knowledge import InMemoryKnowledge, Source
 from northcx.llm import ScriptedLLM, text
 from northcx.mcp_client import McpClient, McpError
+from northcx.memory import InMemoryMemories
 from northcx.runtime import Runtime
 from northcx.secrets import SecretStore
 from northcx.server import create_app
@@ -20,7 +21,7 @@ READ_TOOLS = {"search_conversations", "get_conversation", "list_handoffs", "list
 
 
 async def world(policy=None):
-    rt = Runtime(ScriptedLLM([text("Sure.")]), InMemoryStore(), TraceStore(), secrets=SecretStore({"crm": "crm-secret-0123456789"}))
+    rt = Runtime(ScriptedLLM([text("Sure.")]), InMemoryStore(), TraceStore(), memories=InMemoryMemories(), secrets=SecretStore({"crm": "crm-secret-0123456789"}))
     rt.workspace_policy = policy
     kb = InMemoryKnowledge()
     await kb.create_source(Source("faq", "FAQ"))
@@ -66,11 +67,13 @@ async def test_the_staff_policy_removes_a_tool_from_the_list_and_from_use():
         await c.call_tool("get_conversation", {"session_id": "c1"}, key)
 
 
-async def test_write_tools_are_neither_listed_nor_callable():
+@pytest.mark.parametrize(("name", "arguments"), [("remember_preference", {"note": "short answers"}), ("recall_preferences", {"query": "tone"})])
+async def test_write_tools_and_the_pilots_own_notes_are_not_offered(name, arguments):
     _, _, client = await world()
     c, key = await client("admin")
-    with pytest.raises(McpError, match="no tool 'remember_preference'"):
-        await c.call_tool("remember_preference", {"note": "short answers"}, key)
+    assert {t.name for t in await c.list_tools(key)} == READ_TOOLS
+    with pytest.raises(McpError, match=f"no tool '{name}'"):
+        await c.call_tool(name, arguments, key)
 
 
 async def test_bad_arguments_and_a_failing_tool_are_explained_without_customer_text(monkeypatch):
