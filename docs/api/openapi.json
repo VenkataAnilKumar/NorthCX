@@ -7078,6 +7078,27 @@
         ]
       }
     },
+    "/v1/mcp": {
+      "post": {
+        "summary": "Mcp",
+        "description": "The staff read tools for an outside assistant (MCP over HTTP), limited to what this key may use.",
+        "operationId": "mcp_v1_mcp_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "x-required-permission": "workspace:use",
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "summary": "Me",

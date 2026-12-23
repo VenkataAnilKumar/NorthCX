@@ -219,10 +219,14 @@ class WorkspaceService:
         from dataclasses import replace
         return replace(agent, tools=self.usable_tools(agent, actor), instructions=agent.instructions + f"\nYou are working for {actor.name}.\n", sensitive=True)
 
+    def permitted_tools(self, actor: Any) -> list[Tool]:
+        """The staff tools this person may use: their role's permissions and the staff policy."""
+        return [t for t in self.tools() if actor.can(t.permission) and (self.policy is None or self.policy.allows(actor.role, t.name))]
+
     # ---------------- agent ----------------
     def agent(self, actor: Any, style: str = "quick", chat_id: str = "") -> Agent:
         """The Pilot agent for one person: only the staff tools that person may use, so the model is never offered a tool it would be refused."""
-        tools = [t for t in self.tools() if actor.can(t.permission) and (self.policy is None or self.policy.allows(actor.role, t.name))]
+        tools = self.permitted_tools(actor)
         extra = ""
         if style == "research":
             extra = ("\nThis is a Research task: first say briefly what you will look up, search the company's own sources and conversations, "

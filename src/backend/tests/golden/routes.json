@@ -221,6 +221,7 @@
   "POST /v1/knowledge/sources/x/crawl": "/v1/knowledge/sources/{source_id}/crawl -> kb_crawl",
   "POST /v1/knowledge/sources/x/import": "/v1/knowledge/sources/{source_id}/import -> kb_import",
   "POST /v1/knowledge/sources/x/schedule": "/v1/knowledge/sources/{source_id}/schedule -> kb_schedule",
+  "POST /v1/mcp": "/v1/mcp -> mcp",
   "POST /v1/me/logout": "/v1/me/logout -> logout",
   "POST /v1/org-policies": "/v1/org-policies -> create_policy",
   "POST /v1/org-policies/prove": "/v1/org-policies/prove -> prove_policy",
@@ -1397,6 +1398,11 @@
    "POST",
    "/v1/knowledge/sources/{source_id}/schedule",
    "kb_schedule"
+  ],
+  [
+   "POST",
+   "/v1/mcp",
+   "mcp"
   ],
   [
    "POST",

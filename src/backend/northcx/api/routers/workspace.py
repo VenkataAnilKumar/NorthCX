@@ -15,6 +15,7 @@ from northcx.access import Identity
 from northcx.api.common import _err
 from northcx.api.deps import AppDeps
 from northcx.api.models import AnswersBody, NoteBody, PlanBody, TaskBody, WorkspaceChatBody
+from northcx.mcp_server import McpResponse, build_server
 from northcx.release_requests import principal
 from northcx.staff_search import ConversationProvider, HandoffProvider, KnowledgeProvider, SearchService
 from northcx.decision_teams import VIEWER_TEAM, team_of
@@ -47,6 +48,14 @@ def register(app: FastAPI, d: AppDeps) -> None:
         if who.session_id is not None or who.role in ("channel", "customer_session"):
             return _err(403, "forbidden", "The Workspace is for signed-in staff")
         return None
+
+    @app.post("/v1/mcp")
+    async def mcp(request: Request):
+        """The staff read tools for an outside assistant (MCP over HTTP), limited to what this key may use."""
+        who: Identity = request.state.identity
+        if (refused := staff_only(who)) is not None:
+            return refused
+        return McpResponse(build_server(runtime, ws, who, person(who)[0]))
 
     async def prepare(request: Request, body: WorkspaceChatBody) -> tuple[Any, ...] | JSONResponse:
         who: Identity = request.state.identity

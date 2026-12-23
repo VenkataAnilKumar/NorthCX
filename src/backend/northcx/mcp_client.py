@@ -1,4 +1,4 @@
-"""The MCP client: the only module that imports the official SDK (decision 200), so it can be replaced without touching anything else.
+"""The MCP client: the only module that imports the official SDK's client (decision 200; `mcp_server.py` imports its server), so it can be replaced without touching anything else.
 
 Every call opens its own connection, because the 2026-07-28 revision has no sessions (older servers are reached through the SDK's handshake fallback).
 The operator's rules are applied here, not by the server's good behaviour: the server's host must be on the allowlist, the address must be https (http
