@@ -7,6 +7,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ### Fixed (knowledge review dates in the audit log, 2026-12-23)
 - Saving a document again with the same text and a new `sourceUpdatedAt` (marking it as reviewed) now writes a `knowledge.document.review` audit entry with the old and the new date. The date changed before without a record. Sending the same date again is still not an event.
 
+### Security (pypdf 7.2.0, 2026-12-23)
+- PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
+
 ## [1.0.0-rc.2] - 2026-11-23
 
 Second release candidate: everything built since rc.1 (the Agent Platform work, phases 0 to 6, and the preparation for phase 7). Release notes with the known limits: `docs/10-releases/NorthCX_Release-Notes-1.0.0-rc.2.md`. Nothing in it has been run with a real cloud model; one small local model has (see the local models guide).
