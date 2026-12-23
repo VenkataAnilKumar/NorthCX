@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Fixed (Quality scorecard, 2026-12-23)
+- The pass mark of a saved scorecard is kept. The API read it under the wrong name, so every saved scorecard had a pass mark of 70 whatever was sent. A scorecard saved before this fix still says 70: save it again with the pass mark you want.
+
 ### Fixed (knowledge review dates in the audit log, 2026-12-23)
 - Saving a document again with the same text and a new `sourceUpdatedAt` (marking it as reviewed) now writes a `knowledge.document.review` audit entry with the old and the new date. The date changed before without a record. Sending the same date again is still not an event.
 
