@@ -6,6 +6,7 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ### Docs (2026-12-23)
 - `CLAUDE.md` and the Agent Platform design no longer say that nothing is built and that no real model has been run: phases 0 to 6 are built, and one small local model has run the shipped scenarios without qualifying.
+- The Admin platform design says what is built and what is missing on each screen, checked against the code; it said almost nothing was built. The Guided Studio document no longer says that no real model has been run.
 
 ## [1.0.0-rc.2] - 2026-11-23
 
