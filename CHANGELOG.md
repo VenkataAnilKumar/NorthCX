@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Docs (2026-12-23)
+- `CLAUDE.md` and the Agent Platform design no longer say that nothing is built and that no real model has been run: phases 0 to 6 are built, and one small local model has run the shipped scenarios without qualifying.
+
 ## [1.0.0-rc.2] - 2026-11-23
 
 Second release candidate: everything built since rc.1 (the Agent Platform work, phases 0 to 6, and the preparation for phase 7). Release notes with the known limits: `docs/10-releases/NorthCX_Release-Notes-1.0.0-rc.2.md`. Nothing in it has been run with a real cloud model; one small local model has (see the local models guide).
