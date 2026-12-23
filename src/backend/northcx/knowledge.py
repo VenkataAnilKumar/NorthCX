@@ -77,6 +77,8 @@ class Passage:
 class UpsertResult:
     document: Document
     status: str  # created | updated | unchanged
+    redated: bool = False  # the text is unchanged but the date it was last known to be right moved
+    dated_before: float | None = None  # that date before the change
 
 
 def is_stale(doc: Document, stale_after_days: int | None, now: float | None = None) -> bool:
@@ -208,10 +210,11 @@ class InMemoryKnowledge:
         h = content_hash(title, url, text)
         old = self.docs.get((source_id, external_id))
         if old and old.content_hash == h:
+            before = old.source_updated_at
             if source_updated_at is not None:
                 old.source_updated_at = source_updated_at  # freshness can change without the text changing
             old.text = old.text or text
-            return UpsertResult(old, "unchanged")
+            return UpsertResult(old, "unchanged", old.source_updated_at != before, before)
         parts = chunk_text(text)
         doc = Document(source_id, external_id, title.strip(), url, h, len(parts), source_updated_at, now, id=old.id if old else uuid.uuid4().hex, text=text)
         self.docs[(source_id, external_id)] = doc

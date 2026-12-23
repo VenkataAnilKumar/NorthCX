@@ -1,19 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
-  <title id="t">NorthCX</title>
-  <desc id="d">NorthCX: supervised AI agents that resolve customer issues end to end</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f4d"/><stop offset="1" stop-color="#1747b8"/></linearGradient>
-    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd2ff"/></linearGradient>
-  </defs>
-  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
-  <g opacity="0.10" fill="none" stroke="#fff" stroke-width="1">
-    <circle cx="1030" cy="150" r="60"/><circle cx="1030" cy="150" r="110"/><circle cx="1030" cy="150" r="160"/><circle cx="1030" cy="150" r="210"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
+  <title id="t">NorthCX: AI does the work. You make the call.</title>
+  <desc id="d">A customer asks for a refund of 240. The agent sends it to a person. The person approves, and the refund is sent.</desc>
+  <style>
+    .m { animation: show 12s infinite both; }
+    .b { animation-name: show2; }
+    .c { animation-name: show3; }
+    .d { animation-name: show4; }
+    @keyframes show  { 0% { opacity: 0; transform: translateY(14px); } 4%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+    @keyframes show2 { 0%, 14% { opacity: 0; transform: translateY(14px); } 18%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+    @keyframes show3 { 0%, 34% { opacity: 0; transform: translateY(14px); } 38%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+    @keyframes show4 { 0%, 48% { opacity: 0; transform: translateY(14px); } 52%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .m { animation: none; } }
+  </style>
+  <rect width="1200" height="360" rx="20" fill="#101B3B"/>
+  <path d="M84 50 L90.8 69.2 L110 76 L90.8 82.8 L84 102 L77.2 82.8 L58 76 L77.2 69.2 Z" fill="#F5F7FC"/>
+  <text x="126" y="87" font-family="'Hanken Grotesk', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#F5F7FC">NorthCX</text>
+  <text x="58" y="187" font-family="'Hanken Grotesk', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1.5" fill="#F5F7FC">AI does the work.</text>
+  <text x="58" y="253" font-family="'Hanken Grotesk', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1.5" fill="#F5F7FC">You make the call.</text>
+  <text x="60" y="308" font-family="'Hanken Grotesk', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" fill="#C5CEE6">Open source, self-hosted, with local and cloud models.</text>
+  <g font-family="'Hanken Grotesk', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20">
+    <g class="m"><rect x="760" y="36" width="382" height="62" rx="18" fill="#F5F7FC"/><text x="784" y="62" font-size="14" font-weight="700" fill="#4A5675">Customer</text><text x="784" y="84" fill="#101B3B">It leaks. Refund 240 for order 2077</text></g>
+    <g class="m b"><rect x="700" y="112" width="382" height="62" rx="18" fill="#2F4FE0"/><text x="724" y="138" font-size="14" font-weight="700" fill="#DCE3FF">Agent</text><text x="724" y="160" fill="#F5F7FC">I've sent this to a teammate</text></g>
+    <g class="m c"><rect x="760" y="188" width="382" height="62" rx="18" fill="#F2A541"/><text x="784" y="214" font-size="14" font-weight="700" fill="#101B3B">Person</text><text x="784" y="236" fill="#101B3B">Approved: photo checked</text></g>
+    <g class="m d"><rect x="700" y="264" width="382" height="62" rx="18" fill="#2F4FE0"/><text x="724" y="290" font-size="14" font-weight="700" fill="#DCE3FF">Agent</text><text x="724" y="312" fill="#F5F7FC">Your refund of 240 is done</text></g>
   </g>
-  <g transform="translate(110 150)">
-    <path d="M0 -62 L16 -16 L62 0 L16 16 L0 62 L-16 16 L-62 0 L-16 -16 Z" fill="url(#star)"/>
-    <circle r="7" fill="#1747b8"/>
-  </g>
-  <text x="215" y="150" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="92" font-weight="800" fill="#ffffff" letter-spacing="-2">NorthCX</text>
-  <text x="219" y="205" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#d7e4ff">Supervised AI agents that resolve customer issues, end to end.</text>
-  <text x="219" y="250" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" fill="#9fb9ee">Open source · self-hosted · built on the Claude API</text>
 </svg>

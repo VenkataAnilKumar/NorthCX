@@ -168,6 +168,8 @@ def register(app: FastAPI, d: AppDeps) -> None:
             await record(request, "knowledge.document.put", f"{source_id}/{external_id}", status=r.status, chunks=r.document.chunks)
             if regression is not None:
                 regression.trigger(f"document {source_id}/{external_id} {r.status}")
+        elif r.redated:  # someone vouched for the text again: agents stop being told it is out of date
+            await record(request, "knowledge.document.review", f"{source_id}/{external_id}", reviewedAt=r.document.source_updated_at, before=r.dated_before)
         return {"status": r.status, "document": r.document.to_dict()}
 
     @app.delete("/v1/knowledge/sources/{source_id}/documents/{external_id:path}")

@@ -7,6 +7,22 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ### Added
 - `PUT /v1/knowledge/sources/{id}` (permission `knowledge:write`) changes a knowledge source's name and freshness limit. Before, the only way was to delete the source with its documents and make it again. The audit log keeps the old and new values.
 
+### Changed (README with a recorded demo, 2026-12-23)
+- The README is shorter and starts with a recording of the real product: a refund waiting for approval, a person taking over a conversation, and a failed test keeping Publish locked. The recordings and a 55-second video are in `docs/assets/demo/`. The banner is animated, stands still for people who ask for reduced motion, and no longer says the product is built on one AI provider.
+
+### Fixed (Studio opens an agent that is not live yet, 2026-12-23)
+- An agent installed from the Agent Hub, or saved as a first version, could not be opened in Studio until something was live: its versions page, editor and guided setup showed "Unknown agent", so nobody could publish it from there. They now open on the newest draft and say that nothing is live yet.
+
+### Fixed (Quality scorecard, 2026-12-23)
+- The pass mark of a saved scorecard is kept. The API read it under the wrong name, so every saved scorecard had a pass mark of 70 whatever was sent. A scorecard saved before this fix still says 70: save it again with the pass mark you want.
+
+### Fixed (knowledge review dates in the audit log, 2026-12-23)
+- Saving a document again with the same text and a new `sourceUpdatedAt` (marking it as reviewed) now writes a `knowledge.document.review` audit entry with the old and the new date. The date changed before without a record. Sending the same date again is still not an event.
+
+### Docs (2026-12-23)
+- `CLAUDE.md` and the Agent Platform design no longer say that nothing is built and that no real model has been run: phases 0 to 6 are built, and one small local model has run the shipped scenarios without qualifying.
+- The Admin platform design says what is built and what is missing on each screen, checked against the code; it said almost nothing was built. The Guided Studio document no longer says that no real model has been run.
+
 ### Security (pypdf 7.2.0, 2026-12-23)
 - PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
 
