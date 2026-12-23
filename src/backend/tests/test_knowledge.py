@@ -116,6 +116,16 @@ async def test_deleting_removes_passages_immediately(kb):
     assert await kb.delete_source("help") == 2 and await kb.get_source("help") is None and await kb.search("alpha") == []
 
 
+async def test_saving_the_same_text_says_whether_its_date_moved(kb):
+    await seeded(kb)
+    first = await kb.upsert("help", "x", "X", None, "alpha", 100.0)
+    same = await kb.upsert("help", "x", "X", None, "alpha", 100.0)
+    undated = await kb.upsert("help", "x", "X", None, "alpha", None)
+    moved = await kb.upsert("help", "x", "X", None, "alpha", 200.0)
+    assert [(r.status, r.redated) for r in (first, same, undated, moved)] == [("created", False), ("unchanged", False), ("unchanged", False), ("unchanged", True)]
+    assert moved.dated_before == 100.0 and moved.document.source_updated_at == 200.0
+
+
 async def test_freshness_uses_the_companys_update_time(kb):
     now = 100 * DAY
     await kb.create_source(Source("help", "Help", 30))
@@ -187,6 +197,17 @@ def api():
 
 def H(k=KEY):
     return {"authorization": f"Bearer {k}"}
+
+
+def test_a_new_review_date_on_the_same_text_is_audited_once():
+    c, _ = api()
+    c.post("/v1/knowledge/sources", json={"id": "help", "name": "Help", "staleAfterDays": 30}, headers=H())
+    put = lambda at: c.put("/v1/knowledge/sources/help/documents/returns", json={"title": "Returns", "text": POLICY, "sourceUpdatedAt": at}, headers=H()).json()["status"]
+    old, new = time.time() - 60 * 86400, time.time()
+    assert [put(old), put(old), put(new), put(new)] == ["created", "unchanged", "unchanged", "unchanged"]
+    reviews = [e for e in c.get("/v1/audit?limit=50", headers=H()).json()["entries"] if e["action"] == "knowledge.document.review"]
+    assert len(reviews) == 1 and reviews[0]["target"] == "help/returns"  # sending the same date again changes nothing, so it is not an event
+    assert reviews[0]["detail"] == {"reviewedAt": new, "before": old}
 
 
 def test_api_round_trip_with_audit():
