@@ -115,7 +115,12 @@ def test_api_scorecards_calibration_and_the_rubric_permissions():
     assert c.put("/v1/quality/rubric", headers=rev, json=body).status_code == 403 and c.put("/v1/quality/rubric", headers=dev, json=body).status_code == 403
     assert c.put("/v1/quality/rubric", headers=adm, json=body).json()["version"] == 1
     assert c.put("/v1/quality/rubric", headers=adm, json={**body, "criteria": [{"id": "x", "label": "Bad", "weight": 1, "check": "magic"}]}).status_code == 400
-    assert c.get("/v1/quality/scorecards", headers=rev).json()["rubricVersion"] == 1
+    # the pass mark and the sample are saved as given, not replaced by the defaults
+    assert c.put("/v1/quality/rubric", headers=adm, json={**body, "passMark": 85, "sample": 0.5}).status_code == 200
+    saved = c.get("/v1/quality/rubric", headers=rev).json()
+    assert (saved["passMark"], saved["sample"]) == (85, 0.5)
+    assert c.get("/v1/quality/scorecards", headers=rev).json()["passMark"] == 85
+    assert c.get("/v1/quality/scorecards", headers=rev).json()["rubricVersion"] == 2
     assert c.delete("/v1/quality/rubric", headers=adm).json()["reset"] is True
     assert c.get("/v1/quality/scorecards").status_code == 401
 
