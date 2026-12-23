@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Changed (README with a recorded demo, 2026-12-23)
+- The README is shorter and starts with a recording of the real product: a refund waiting for approval, a person taking over a conversation, and a failed test keeping Publish locked. The recordings and a 55-second video are in `docs/assets/demo/`. The banner is animated, stands still for people who ask for reduced motion, and no longer says the product is built on one AI provider.
+
 ### Fixed (Studio opens an agent that is not live yet, 2026-12-23)
 - An agent installed from the Agent Hub, or saved as a first version, could not be opened in Studio until something was live: its versions page, editor and guided setup showed "Unknown agent", so nobody could publish it from there. They now open on the newest draft and say that nothing is live yet.
 
