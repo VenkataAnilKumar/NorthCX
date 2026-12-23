@@ -65,11 +65,12 @@ class PgKnowledge(_Base):
             old = (await s.execute(text("select * from knowledge_documents where source_id = :s and external_id = :e"),
                                    {"s": source_id, "e": external_id})).first()
             if old and old.content_hash == h:
+                before = old.source_updated_at
                 await s.execute(text("update knowledge_documents set body = coalesce(body, :b) where id = :i"), {"b": text_, "i": old.id})  # keep the text once we have it
                 if source_updated_at is not None:
                     await s.execute(text("update knowledge_documents set source_updated_at = :u where id = :i"), {"u": source_updated_at, "i": old.id})
                     old = (await s.execute(text("select * from knowledge_documents where id = :i"), {"i": old.id})).first()
-                return UpsertResult(self._doc(old), "unchanged")
+                return UpsertResult(self._doc(old), "unchanged", old.source_updated_at != before, before)
             doc_id = old.id if old else uuid.uuid4().hex
             if old:
                 await s.execute(text("delete from knowledge_chunks where document_id = :i"), {"i": doc_id})

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type Catalog, getCatalog, getLive, listAgents, previewSpec, saveSpec, type SpecPreview, useLoad, useMe } from "@northcx/api-client";
+import { type Catalog, getCatalog, getLiveOrDraft, listAgents, previewSpec, saveSpec, type SpecPreview, useLoad, useMe } from "@northcx/api-client";
 import { Empty, ErrorBox, Loading, PageHeader } from "@northcx/ui";
 import { ToolPicker } from "@/components/tool-picker";
 import { TryPanel } from "@/components/try-panel";
@@ -122,7 +122,7 @@ function Guide({ id, initial, catalog }: { id: string; initial: Spec; catalog: C
 }
 
 function Loaded({ id }: { id: string }) {
-  const live = useLoad(() => getLive(id), [id]);
+  const live = useLoad(() => getLiveOrDraft(id), [id]);
   const catalog = useLoad(getCatalog, []);
   if ((live.loading && !live.data) || (catalog.loading && !catalog.data)) return <Loading />;
   if (live.error) return <ErrorBox message={live.error} onRetry={live.reload} />;

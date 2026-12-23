@@ -61,7 +61,7 @@ def register(app: FastAPI, d: AppDeps) -> None:
     @app.put("/v1/quality/rubric")
     async def put_rubric(body: RubricBody, request: Request) -> Any:
         try:
-            out = await rubrics.put(body.model_dump(), request.state.identity.name)
+            out = await rubrics.put(body.model_dump(by_alias=True), request.state.identity.name)
         except QAError as e:
             return _err(400, "bad_request", str(e))
         await record(request, "quality.rubric", f"v{out['version']}", criteria=len(out["criteria"]), passMark=out["passMark"], sample=out["sample"])

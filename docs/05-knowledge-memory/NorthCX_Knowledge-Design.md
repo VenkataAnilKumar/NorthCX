@@ -34,7 +34,7 @@ Deleting a document removes its passages immediately and leaves an audit entry. 
 ## As built
 - Migration 0010; Postgres full-text search with English stemming, any query word may match and the best passages rank first; the in-memory version matches whole words only (no stemming), so very small differences in ranking between the two are expected.
 - The tool is `search_knowledge`; a deployment lists it in an agent's `tools`. It is added to the registry automatically unless the deployment's own registry already defines a tool of that name.
-- Every document write is audited (`knowledge.source.*`, `knowledge.document.*`); an unchanged re-submit is not an event.
+- Every document write is audited (`knowledge.source.*`, `knowledge.document.*`); an unchanged re-submit is not an event, unless it moves the date the text was last known to be right (`sourceUpdatedAt`), which is recorded as `knowledge.document.review` with the old and the new date.
 - Document text is limited to 500,000 characters; ids are letters, digits and `. _ : / -`.
 
 ## File import and website crawling

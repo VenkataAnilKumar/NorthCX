@@ -1,5 +1,5 @@
 "use client";
-import { type Catalog, getCatalog, getLive, listAgents, previewSpec, releaseToEnvironment, saveSpec, type SpecPreview, useLoad, useMe } from "@northcx/api-client";
+import { type Catalog, getCatalog, getLiveOrDraft, listAgents, previewSpec, releaseToEnvironment, saveSpec, type SpecPreview, useLoad, useMe } from "@northcx/api-client";
 import { ToolPicker } from "@/components/tool-picker";
 import { ModelPicker } from "@/components/model-picker";
 import { JourneyEditor } from "@/components/journey-editor";
@@ -214,7 +214,7 @@ function Editor({ id, initial, catalog }: { id: string; initial: Spec; catalog: 
 
 export default function Studio({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const live = useLoad(() => getLive(id), [id]);
+  const live = useLoad(() => getLiveOrDraft(id), [id]);
   const catalog = useLoad(getCatalog, []);
   if ((live.loading && !live.data) || (catalog.loading && !catalog.data)) return <Loading />;
   if (live.error) return <ErrorBox message={live.error} onRetry={live.reload} />;
