@@ -277,6 +277,7 @@
   "PUT /v1/connections/x": "/v1/connections/{connection_id} -> update_connection",
   "PUT /v1/customers/settings": "/v1/customers/settings -> put_settings",
   "PUT /v1/groups/x": "/v1/groups/{group_id} -> update_group",
+  "PUT /v1/knowledge/sources/x": "/v1/knowledge/sources/{source_id} -> kb_update_source",
   "PUT /v1/knowledge/sources/x/documents/a/b": "/v1/knowledge/sources/{source_id}/documents/{external_id:path} -> kb_put_document",
   "PUT /v1/org-policies/x": "/v1/org-policies/{policy_id} -> edit_policy",
   "PUT /v1/org-templates/x": "/v1/org-templates/{template_id} -> revise",
@@ -1677,6 +1678,11 @@
    "PUT",
    "/v1/groups/{group_id}",
    "update_group"
+  ],
+  [
+   "PUT",
+   "/v1/knowledge/sources/{source_id}",
+   "kb_update_source"
   ],
   [
    "PUT",

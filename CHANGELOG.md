@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added
+- `PUT /v1/knowledge/sources/{id}` (permission `knowledge:write`) changes a knowledge source's name and freshness limit. Before, the only way was to delete the source with its documents and make it again. The audit log keeps the old and new values.
+
 ## [1.0.0-rc.2] - 2026-11-23
 
 Second release candidate: everything built since rc.1 (the Agent Platform work, phases 0 to 6, and the preparation for phase 7). Release notes with the known limits: `docs/10-releases/NorthCX_Release-Notes-1.0.0-rc.2.md`. Nothing in it has been run with a real cloud model; one small local model has (see the local models guide).

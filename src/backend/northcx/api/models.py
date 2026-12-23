@@ -82,6 +82,13 @@ class SourceBody(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class SourceSettingsBody(BaseModel):
+    """Both are required: leaving out the limit must not quietly remove it. null means no limit."""
+    name: str = Field(min_length=1, max_length=200)
+    stale_after_days: int | None = Field(alias="staleAfterDays")
+    model_config = {"populate_by_name": True}
+
+
 class DocumentBody(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     text: str = Field(min_length=1, max_length=500_000)
