@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import { type AgentVersion, ApiError, type Checklist, createVersion, diffVersions, formatTime, type Gate, getChecklist, getEnvironments, getLive, getVersionDetail, listReleases, listVersions, promoteAgent, publishVersion, rollbackAgent, runForVersion, useLoad, useMe, type VersionDiff, versionGate } from "@northcx/api-client";
+import { type AgentVersion, ApiError, type Checklist, createVersion, diffVersions, formatTime, type Gate, getChecklist, getEnvironments, getLiveOrDraft, getVersionDetail, listReleases, listVersions, promoteAgent, publishVersion, rollbackAgent, runForVersion, useLoad, useMe, type VersionDiff, versionGate } from "@northcx/api-client";
 import { DiffView } from "@/components/diff-view";
 import { RolloutPanel } from "@/components/rollout-panel";
 import { improveAgent, type ImproveResult } from "@northcx/api-client";
@@ -115,7 +115,7 @@ function VersionRow({ agent, v, liveNumber, by, note, tick, onChanged }: { agent
 export default function AgentVersions({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [tick, setTick] = useState(0);
-  const live = useLoad(() => getLive(id), [id, tick]);
+  const live = useLoad(() => getLiveOrDraft(id), [id, tick]);
   const versions = useLoad(() => listVersions(id), [id, tick]);
   const releases = useLoad(() => listReleases(id), [id, tick]);
   const envs = useLoad(() => getEnvironments(id), [id, tick]);
@@ -173,7 +173,7 @@ export default function AgentVersions({ params }: { params: Promise<{ id: string
               return (
                 <li key={name} className="rounded-lg border border-border p-3 text-sm">
                   <p className="font-medium">{name}</p>
-                  <p>{e.version ? `Version ${e.version}` : e.servedFrom !== name ? `Serves ${e.servedFrom}` : "Spec file"}</p>
+                  <p>{e.version ? `Version ${e.version}` : e.servedFrom !== name ? `Serves ${e.servedFrom}` : l.source === "draft" ? "Nothing live" : "Spec file"}</p>
                   {next && next !== "dev" && (
                     <button onClick={() => promote(next)} disabled={!can(next === "production" ? "releases:publish" : "versions:create") || !e.version}
                       title={!e.version ? "Nothing released here to promote" : undefined}
@@ -188,7 +188,7 @@ export default function AgentVersions({ params }: { params: Promise<{ id: string
       <section aria-label="Live" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
         <div>
           <p className="text-sm text-muted">Serving customers now</p>
-          <p className="text-lg font-semibold">{l.source === "release" ? `Version ${l.version}` : "The spec file (no version released yet)"}</p>
+          <p className="text-lg font-semibold">{l.source === "release" ? `Version ${l.version}` : l.source === "draft" ? "Nothing is live yet. Publish a version to start." : "The spec file (no version released yet)"}</p>
           {l.release && <p className="text-xs text-muted">{l.release.action === "rollback" ? "Rolled back" : "Published"} by {l.release.by} · {formatTime(l.release.createdAt)}{l.release.note ? ` · “${l.release.note}”` : ""}</p>}
         </div>
         <div>
@@ -208,7 +208,7 @@ export default function AgentVersions({ params }: { params: Promise<{ id: string
         <div className="space-y-6">
           <form onSubmit={save} className="rounded-xl border border-border bg-surface p-4" aria-label="New version">
             <h2 className="mb-1 font-medium">New version</h2>
-            <p className="mb-2 text-xs text-muted">Edit the spec below (it starts from what is live) and save it as the next version.</p>
+            <p className="mb-2 text-xs text-muted">Edit the spec below (it starts from {l.source === "draft" ? "the newest draft" : "what is live"}) and save it as the next version.</p>
             <label htmlFor="spec" className="sr-only">Agent spec</label>
             <textarea id="spec" value={yamlText ?? ""} onChange={(e) => setYamlText(e.target.value)} spellCheck={false} rows={14}
               className="w-full rounded-lg border border-border bg-bg p-2 font-mono text-xs" />

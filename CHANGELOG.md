@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Fixed (Studio opens an agent that is not live yet, 2026-12-23)
+- An agent installed from the Agent Hub, or saved as a first version, could not be opened in Studio until something was live: its versions page, editor and guided setup showed "Unknown agent", so nobody could publish it from there. They now open on the newest draft and say that nothing is live yet.
+
 ### Security (pypdf 7.2.0, 2026-12-23)
 - PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
 
