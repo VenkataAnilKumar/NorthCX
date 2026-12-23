@@ -4,6 +4,10 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Docs (2026-12-23)
+- `CLAUDE.md` and the Agent Platform design no longer say that nothing is built and that no real model has been run: phases 0 to 6 are built, and one small local model has run the shipped scenarios without qualifying.
+- The Admin platform design says what is built and what is missing on each screen, checked against the code; it said almost nothing was built. The Guided Studio document no longer says that no real model has been run.
+
 ### Security (pypdf 7.2.0, 2026-12-23)
 - PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
 

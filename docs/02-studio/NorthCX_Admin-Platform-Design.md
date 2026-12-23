@@ -1,6 +1,6 @@
 # NorthCX admin platform and staff workspace: design
 
-Status: **Designed**. Updated: 2026-11-09. Master for: screen-by-screen notes for the Admin app (names and tab lists: NorthCX_Platform-Features-and-Tabs.md). Nothing here is built yet except what the "Today" column says. The screens are static mockups with sample data (a company called "Acme Support" is invented for the pictures); they show intent, not working software. Sources: the current Studio, the implementation plan (E1, E3, E5, E7, E10), and the market research in `00-reference/NorthCX_Feature-Research-2026-11.md`.
+Status: **Partly built**. Updated: 2026-12-23. Master for: screen-by-screen notes for the Admin app (names and tab lists: NorthCX_Platform-Features-and-Tabs.md). What is built is in the "Today" and "Status" columns of sections 2 and 4a, checked against the page code on 2026-12-23 (read, not run); the rest of the text is the design of 2026-11-09, and work package numbers (WP, E) refer to the plan of that time. The screens are static mockups with sample data (a company called "Acme Support" is invented for the pictures); they show intent, not working software. Sources: the current Studio, the implementation plan (E1, E3, E5, E7, E10), and the market research in `00-reference/NorthCX_Feature-Research-2026-11.md`.
 
 > **Names in this document (updated 2026-11-09).** Older sections were written before the names were final. Read them with this map. **Workspace:** Threads is Inbox; Chat is Pilot; Knowledge is Library; Artifacts is Outputs; Projects is Spaces; Workflows and Scheduled are Automations; Reviews is Quality; Insights is Performance. **Admin:** Knowledge is Library; Insights is Analytics; Connectors (organization) is Systems; Settings is Organization settings; Connectors and MCP is Systems (organization) and Connectors plus MCP servers (Personal); Usage and cost and Billing and plan are one page, Usage and billing; Builder and Automations are added to Build. **Navigation:** both apps now show a few left items with sub-tabs (six each); see `NorthCX_Platform-Features-and-Tabs.md`, which takes precedence over this document for names, tab lists and the status of each feature (decisions 153 to 176). The mockup images were regenerated with the final names.
 
@@ -33,7 +33,7 @@ The owner described the layout; the two windows are:
 | Memory | What assistants remember: read, edit, erase, export; personal and team; on/off | ![Memory](../assets/design/22-settings-memory.png) |
 | Connectors and MCP servers | Connect systems, see scopes, enable or disable individual tools; remote tools write-by-default and approval-gated; organization policy can lock third-party servers | ![Connectors and MCP](../assets/design/23-settings-connectors-mcp.png) |
 
-What exists today for these: memory (with recall, edit and erase APIs for customers; staff and team memory are E5.5), connectors from files (no screens), MCP is not built (E4), scheduled tasks exist only for knowledge re-crawls (E8 is the automation work), outputs and spaces do not exist (E6, E5). The earlier three-column and session-style Workspace mockups (09, 15) remain as variants for the Inbox page.
+What exists today for these (2026-12-23): Profile shows name, role and permissions only; Memory lists and deletes the notes kept about you (no edit, export, team memory or off switch); MCP servers are connected for the whole organization under Build, Connections, not per person; outputs, spaces and automations are built in the Workspace. The earlier three-column and session-style Workspace mockups (09, 15) remain as variants for the Inbox page.
 
 Sections 0a to 0f (the design rounds of 2026-11-09 with their earlier names) are in `../99-archive/NorthCX_Admin-Design-History.md`.
 
@@ -48,7 +48,7 @@ Sections 0a to 0f (the design rounds of 2026-11-09 with their earlier names) are
 ![Add menu and Files](../assets/design/51-pilot-add-menu-files.png)
 ![Live run](../assets/design/52-pilot-live-run.png)
 
-Backend reality: streaming chat with citations, approvals, traces and knowledge search exist; staff assistants with tools, spaces with files and memory, masked conversation attach and chat history need the staff backend (E5); the Result tab needs E6; background runs, schedule and automations need E8; the model mode needs the hybrid selection work. Decided (decision 163): Quick answer and Research first, Think and Do later; the plan shows for Research and Do only; pause and stop first, redirect second; file limits set per space by an administrator.
+What exists today (2026-12-23): Quick answer, Think, Do (proposes actions the person confirms) and Research with a plan to edit and approve, pause and stop, and the tabs Plan, Steps, Result and Sources; a space can be chosen, with its instructions and files. Not built: the Files, Context and Side chat tabs, the + menu and the model mode. Decided (decision 163): Quick answer and Research first, Think and Do later; the plan shows for Research and Do only; pause and stop first, redirect second; file limits set per space by an administrator.
 
 ## 1. Who uses what
 
@@ -73,11 +73,11 @@ Six left items with sub-tabs replace the 1.0 flat list of 14 items (decision 168
 
 | Group | Items | Today in Studio |
 |---|---|---|
-| **Overview** | (its own left item) | Exists; the 1.0 version shows five counters, a new version is early work |
-| **Operate** | Conversations, Hand-offs, Approvals, Review and QA, Monitoring, Analytics | All exist as 1.0 pages (Analytics was called Insights) |
-| **Build** | Agents (catalog), Agent Hub, Builder, Library, Automations, Simulations, Models and budgets, Test console | Agents, Library, Simulations and Test console exist; the others are new |
-| **Govern** | People and groups, Access keys, Policies, Audit and activity, Trust and reliability, Data residency | Keys, audit and residency exist; the rest are new |
-| **Platform** | Channels, Systems, Usage and billing, Organization settings | Residency (now under Govern) and Organization settings exist; the rest are new |
+| **Overview** | (its own left item) | Built as a first version: conversations, resolution, open hand-offs, pending approvals, a needs-attention list, agents, hand-offs by trigger, tools used and satisfaction |
+| **Operate** | Conversations, Hand-offs, Approvals, Review and QA, Monitoring, Analytics | All built |
+| **Build** | Agents (catalog), Agent Hub, Builder, Library, Automations, Simulations, Models and budgets, Test console | All have a page (Automations opens the Workspace); Guided setup, Release requests and Connections were added |
+| **Govern** | People and groups, Access keys, Policies, Audit and activity, Trust and reliability, Data residency | All built (keys and audit share one page) |
+| **Platform** | Channels, Systems, Usage and billing, Organization settings | Channels, Usage and billing and Organization settings are built, and System health was added; there is no Systems page (MCP servers are under Build, Connections) |
 
 Top bar on every page: global search (Ctrl K), tenant switcher (appears once multi-tenancy exists; hidden for single-company installs), environment switcher, alerts, account menu.
 
@@ -90,35 +90,35 @@ Answers "what do I do first": alerts, approvals waiting, budget warnings, expiri
 ### Agent catalog and governance
 ![Agent catalog](../assets/design/02-agent-catalog.png)
 ![Agent governance](../assets/design/03-agent-governance.png)
-The catalog adds owner, purpose, team, model, release state, tool count (and how many write), cost and health. The governance tab shows what the agent may do (each tool's effect, scope and approval rule), its guardrails, limits and budget, who can change or release it, and the release gate. Tools, guardrails and gates exist in the backend; owner, purpose and team are new spec fields; per-agent budget and group access depend on WP1.6 and WP3.2.
+The catalog adds owner, purpose, team, model, release state, tool count (and how many write), cost and health. The governance tab shows what the agent may do (each tool's effect, scope and approval rule), its guardrails, limits and budget, who can change or release it, and the release gate. Tools, guardrails and gates exist in the backend; owner, purpose and team are not in the agent definition, and the governance tab is not built; per-agent budget and group access depend on WP1.6 and WP3.2.
 
 ### People and groups
 ![People and groups](../assets/design/04-people-groups.png)
-Provisioned from the identity provider (SCIM); roles come from group bindings, effective permissions are the union. Deactivation ends sessions and revokes keys in one step. Backend is WP3.2 and WP3.3; nothing exists today beyond SSO group-to-role mapping.
+Provisioned from the identity provider (SCIM); roles come from group bindings, effective permissions are the union. Deactivation ends sessions and revokes keys in one step. Built: groups, roles from groups and SCIM (WP3.2, WP3.3).
 
 ### Access keys (scoped)
 ![Access keys](../assets/design/05-access-keys.png)
-Keys limited to named agents and environments, with expiry and last-used. A drawer holds the create form so the list stays in view. Keys exist today; scoping is WP3.1.
+Keys limited to named agents and environments, with expiry and last-used. A drawer holds the create form so the list stays in view. Built in the API (WP3.1); the page creates keys with a role and expiry but cannot limit them to agents or environments.
 
 ### Models and budgets
 ![Models and budgets](../assets/design/06-models-budgets.png)
-Providers with capabilities and operator-set prices, budgets per team and per conversation in currency, fallback order, and a refusal for a model that cannot call tools. Backend is E1 (WP1.3 to WP1.6).
+Providers with capabilities and operator-set prices, budgets per team and per conversation in currency, fallback order, and a refusal for a model that cannot call tools. Built: providers, prices, fallback order and daily budgets for the organization. Budgets per team or per conversation in currency are not built (an agent can have a token limit per turn).
 
 ### Audit and activity
 ![Audit and activity](../assets/design/07-audit-activity.png)
-Staff actions and agent actions in one searchable record, with the approval reference on agent actions and the integrity status of the hash chain. The audit log exists; agent-action records are a new, medium-sized addition.
+Staff actions and agent actions in one searchable record, with the approval reference on agent actions and the integrity status of the hash chain. Built: the audit log with filters by action and person and an integrity check, including approval decisions and the tools a routine calls. The tool calls an agent makes in a conversation are in its trace, not in this log.
 
 ### Systems (organization; was "Connectors and MCP")
 ![Systems](../assets/design/08-connectors-mcp.png)
-Every external system an agent can use, with allowed hosts, tools (and which write), who uses it, health, a test button and the events-webhook test (built in WP0.8). Connectors exist as files today; the screen and MCP are new (E4).
+Every external system an agent can use, with allowed hosts, tools (and which write), who uses it, health, a test button and the events-webhook test (built in WP0.8). MCP servers are built under Build, Connections (hosts, tools, review and approve, check). YAML connectors are still files, and no screen covers both or has the events-webhook test (it exists in the API).
 
 ### Review and QA
 ![Review and QA](../assets/design/10-review-qa.png)
-A queue built from hand-offs, low ratings, guardrail blocks, outliers and random samples, scorecards, reviewer calibration and sampling rules; a failed review can become a regression scenario. Review and the judge exist; scorecards, calibration, sampling and assignment are E7.
+A queue built from hand-offs, low ratings, guardrail blocks, outliers and random samples, scorecards, reviewer calibration and sampling rules; a failed review can become a regression scenario. Built: the review queue here; scorecards, calibration and sampling in the Workspace (Quality). Assignment is not built.
 
 ### Policies (where each setting comes from)
 ![Policies](../assets/design/13-policies.png)
-Each setting shows its value, which level set it (platform, tenant, team, agent), whether it is locked from above and what it applies to. A lower level may be stricter, never looser. Backend: the existing settings are environment variables today; per-tenant and per-team settings come with E2 (WP2.5).
+Each setting shows its value, which level set it (platform, tenant, team, agent), whether it is locked from above and what it applies to. A lower level may be stricter, never looser. Built differently: organization policies (guardrails for every customer agent) with proof cases, a second person's approval and a lock. Most other settings are still environment variables, without a view of where each comes from.
 
 ### Staff workspace, session-style variant
 ![Session-style workspace](../assets/design/15-workspace-session-style.png)
@@ -126,52 +126,52 @@ An alternative arrangement of the same window, taking the session-list idea from
 
 ### Staff workspace
 ![Staff workspace](../assets/design/09-staff-workspace.png)
-Three columns: queue, open conversations as tabs with their status, conversation with inline approval and an editable draft reply, and a side panel with a summary, knowledge suggestions and the customer's context. Backend is E5; hand-offs, approvals and knowledge search exist and are the first things it would use.
+Three columns: queue, open conversations as tabs with their status, conversation with inline approval and an editable draft reply, and a side panel with a summary, knowledge suggestions and the customer's context. Built as a simpler Inbox (list and detail); see the Status column in section 4a.
 
 ## 4. Components
 ![Components](../assets/design/12-components.png)
-Buttons (primary, secondary, destructive), status badges, stat tiles, budget bars, tables with row actions, tabs and filters, form fields, drawers, empty, loading and error states, confirm dialogs, trace timeline. They use the shared design tokens (light and dark). Today `packages/ui` has states, status badge, trace timeline and answer charts; tables, drawers, filters, dialogs, tabs and stat tiles would be added there so every app shares them.
+Buttons (primary, secondary, destructive), status badges, stat tiles, budget bars, tables with row actions, tabs and filters, form fields, drawers, empty, loading and error states, confirm dialogs, trace timeline. They use the shared design tokens (light and dark). What `packages/ui` has today is in section 4a.
 
 ## 4a. Components of the two windows (decided: two separate apps)
-Decision of 2026-11-09: the staff **Workspace** and the **Admin** platform are two separate apps with one sign-in and one design system. Today = exists in Studio or `packages/ui`; New = to build. Early, unfinished code for some of these (the glass shell, a Workspace with a few pages) was merged to `main` on 2026-11-09 and is not counted as built here. The Workspace left rail follows the six left items (Home, Pilot, Work, Assist, Create, Team); the queue list below is the Inbox.
+Decision of 2026-11-09: the staff **Workspace** and the **Admin** platform are two separate apps with one sign-in and one design system. The Status columns were checked against the code on 2026-12-23. The Workspace left rail follows the six left items (Home, Pilot, Work, Assist, Create, Team); the queue list below is the Inbox.
 
 ### Window 1: Workspace (`apps/workspace`, for support staff and team leads)
 | Area | Components | Status |
 |---|---|---|
-| Frame | App header with search, status (available, away), notifications, account menu, app switcher | New |
-| Left rail | Queue list (by team, with waiting time and priority), open-thread tabs with status (approval, replying, resolved), saved searches, drafts, team playbooks | New |
-| Conversation | Message timeline (customer, agent, staff, system notes), hand-off banner with reason, inline approval card (approve, reject, ask for more), reply composer with draft reply, regenerate, attach, canned answers | Approval and hand-off data exist; the screen is New |
-| Right panel | Conversation summary, suggested knowledge sources with the passage used, customer context (plan, orders, identity verified), conversation tags, related past conversations | New |
-| Actions | Resolve, return to agent, transfer to queue or person, add note, set tag, flag for review | Hand-off resolve exists in the API |
-| Search | One search across knowledge, conversations and hand-offs, with access applied per result | New (SearchProvider, E5) |
-| Ask the copilot | Side chat with a staff agent (search, summarise, draft, report) | New (E5) |
-| States | Empty queue, loading, error, offline banner, session expired | Partly in `packages/ui` |
+| Frame | App header with search, status (available, away), notifications, account menu, app switcher | App switcher, page search and the signed-in name exist; staff status, notifications and an account menu do not |
+| Left rail | Queue list (by team, with waiting time and priority), open-thread tabs with status (approval, replying, resolved), saved searches, drafts, team playbooks | The Inbox lists hand-offs as open or resolved; team queues, waiting time, priority, open-thread tabs and saved searches are not built |
+| Conversation | Message timeline (customer, agent, staff, system notes), hand-off banner with reason, inline approval card (approve, reject, ask for more), reply composer with draft reply, regenerate, attach, canned answers | Transcript, reason, approvals in the conversation, a suggested reply and saved replies exist; a person cannot send a reply or attach a file from the Inbox |
+| Right panel | Conversation summary, suggested knowledge sources with the passage used, customer context (plan, orders, identity verified), conversation tags, related past conversations | Summary and the facts the agent knew exist (shown in the main column); the rest is not built |
+| Actions | Resolve, return to agent, transfer to queue or person, add note, set tag, flag for review | Resolve, return to agent and a note are built; transfer, tag and flag are not on this screen |
+| Search | One search across knowledge, conversations and hand-offs, with access applied per result | Built (knowledge, conversations, hand-offs) |
+| Ask the copilot | Side chat with a staff agent (search, summarise, draft, report) | The Pilot is its own page; there is no side chat in the Inbox |
+| States | Empty queue, loading, error, offline banner, session expired | Empty, loading and error exist in `packages/ui`; an offline banner and a session-expired state do not |
 
 ### Window 2: Admin (`apps/studio`, extended, for administrators, release managers, developers, reviewers, auditors)
 | Group | Pages and their components | Status |
 |---|---|---|
-| Frame | Six left items with sub-tabs (decision 168), global search (Ctrl K), tenant and environment switchers, alerts bell, account menu, app switcher, role-aware hiding | A grouped shell exists as early, unfinished code; the sub-tab layout and the rest are New |
-| Overview and Operate | **Overview** (its own left item: needs-attention list, stat tiles, agent health, channel mix, spend by team, recent changes); **Conversations** (search, filters, transcript, trace timeline); **Hand-offs** (queue, detail, resolve); **Approvals** (list, decision, expiry); **Review and QA** (queue, scorecard form, calibration, sampling rules, create scenario from review); **Monitoring** (alerts, findings, delivery status); **Analytics** (figures with denominators, plain-language questions) | Conversations, hand-offs, approvals, review, monitoring and analytics exist as 1.0 pages; Overview v2, scorecards, calibration, sampling New |
-| Build | **Agents** (catalog table, spec editor, versions and releases, rollout panel, governance tab); **Agent Hub** (browse, install wizard, updates, my organization); **Builder** (drafts, refine, improvement loop); **Library** (sources, documents, import, crawl and schedules, search test, indexing status); **Automations** (all workflows, publish review, kill switch); **Simulations** (scenarios, runs, scenario editor, gate status); **Models and budgets** (providers, prices, capabilities, budgets, fallback order, routing); **Test console** | Agents, Library, Simulations and Test console exist; drafting exists as API; catalog fields, governance tab, Agent Hub (early code), Builder screen, Automations, Models and budgets New |
-| Govern | **People and groups** (people, groups, role bindings, provisioning status); **Access keys** (list, scoped-key drawer, expiry, last used, revoke); **Policies** (setting table with source, lock and applies-to, change history); **Audit and activity** (filters, staff and agent actions, approval reference, integrity status, export); **Trust and reliability** (guardrail blocks, supervisor interventions, adversarial-suite trend, what has not been done); **Data residency** (destination report, policy) | Keys and audit exist on one page; the rest New |
-| Platform | **Systems** (outside systems, allowed hosts, tools, outbound events and the test sender, health); **Usage and billing** (spend by agent, team, model and period with export; plan and invoices); **Organization settings** (single sign-on, SCIM, session policy, alerts, retention, branding) | SSO, settings and alerts exist; the Systems screen, Usage and billing and SCIM New |
+| Frame | Six left items with sub-tabs (decision 168), global search (Ctrl K), tenant and environment switchers, alerts bell, account menu, app switcher, role-aware hiding | Left items with sub-tabs, page search (Ctrl K, pages only), app switcher and role-aware hiding are built; tenant and environment switchers, an alerts bell and an account menu are not |
+| Overview and Operate | **Overview** (its own left item: needs-attention list, stat tiles, agent health, channel mix, spend by team, recent changes); **Conversations** (search, filters, transcript, trace timeline); **Hand-offs** (queue, detail, resolve); **Approvals** (list, decision, expiry); **Review and QA** (queue, scorecard form, calibration, sampling rules, create scenario from review); **Monitoring** (alerts, findings, delivery status); **Analytics** (figures with denominators, plain-language questions) | Built, except: Overview has no agent health, channel mix, spend by team or recent changes; scorecards, calibration and sampling are in the Workspace (Quality), not here |
+| Build | **Agents** (catalog table, spec editor, versions and releases, rollout panel, governance tab); **Agent Hub** (browse, install wizard, updates, my organization); **Builder** (drafts, refine, improvement loop); **Library** (sources, documents, import, crawl and schedules, search test, indexing status); **Automations** (all workflows, publish review, kill switch); **Simulations** (scenarios, runs, scenario editor, gate status); **Models and budgets** (providers, prices, capabilities, budgets, fallback order, routing); **Test console** | Built, except: the catalog has no owner, purpose, team, cost or health and there is no governance tab; providers, prices and routing are shown but set in files; Automations is in the Workspace |
+| Govern | **People and groups** (people, groups, role bindings, provisioning status); **Access keys** (list, scoped-key drawer, expiry, last used, revoke); **Policies** (setting table with source, lock and applies-to, change history); **Audit and activity** (filters, staff and agent actions, approval reference, integrity status, export); **Trust and reliability** (guardrail blocks, supervisor interventions, adversarial-suite trend, what has not been done); **Data residency** (destination report, policy) | Built, except: provisioning status is not shown; a key can be limited to agents and environments through the API but not on the page; Policies has versions but no source or applies-to for other settings; Audit has no export; Trust shows live controls, not blocks, interventions or trends |
+| Platform | **Systems** (outside systems, allowed hosts, tools, outbound events and the test sender, health); **Usage and billing** (spend by agent, team, model and period with export; plan and invoices); **Organization settings** (single sign-on, SCIM, session policy, alerts, retention, branding) | Usage by agent, team, model and period is built without export, plan or invoices; Organization settings shows limits, provider and switches, read-only; single sign-on and SCIM work but are set in the environment; Systems, session policy and branding are not built |
 
 ### Shared by both windows (`packages/ui` and `packages/api-client`)
 | Kind | Components | Status |
 |---|---|---|
-| Layout | App frame, page header with actions, tabs, two-column and three-column layouts, drawer, modal, confirm dialog | New (frame, tabs, drawer, dialog) |
-| Data | Data table (sort, filter, row actions, bulk select, pagination), stat tile, budget bar, ratio display, timeline, trace timeline, answer charts | Trace timeline and answer charts exist |
-| Inputs | Text, select, multi-select chips, date range, toggle, key-value editor, search box with filters | New |
-| Feedback | Status badge, toast, inline error, empty state, loading skeleton, error box with retry | Status badge, states exist |
-| Policy | Setting row with source and lock, inherited-value indicator | New |
-| Identity | Sign-in (SSO), session expiry, role gate, tenant switcher, app switcher | Role gate (`useMe`) exists |
-| Foundations | Design tokens (light and dark), focus ring, spacing and type scale, icons | Tokens exist (WP0.2) |
+| Layout | App frame, page header with actions, tabs, two-column and three-column layouts, drawer, modal, confirm dialog | App frame, page header, tabs, sub-tabs and card built; drawer, modal and confirm dialog are not (the pages use the browser's own confirm) |
+| Data | Data table (sort, filter, row actions, bulk select, pagination), stat tile, budget bar, ratio display, timeline, trace timeline, answer charts | Stat tile, bar list, line chart, conversation list and trace timeline built; a shared data table and budget bar are not |
+| Inputs | Text, select, multi-select chips, date range, toggle, key-value editor, search box with filters | Toggle and segmented control built; the rest are plain styled fields |
+| Feedback | Status badge, toast, inline error, empty state, loading skeleton, error box with retry | Status badge, error box with retry, empty and loading states built; toast and skeleton are not |
+| Policy | Setting row with source and lock, inherited-value indicator | Not built |
+| Identity | Sign-in (SSO), session expiry, role gate, tenant switcher, app switcher | Sign-in, role gate (`useMe`) and app switcher built; tenant switcher and session-expiry notice are not |
+| Foundations | Design tokens (light and dark), focus ring, spacing and type scale, icons | Built (light and dark, accent, density, text size, high contrast, reduced motion, icons) |
 
 ## 5. Rules for every screen
 Hide what the role cannot do; confirm before anything destructive and record it in the audit log; show an empty, loading and error state; keyboard and screen-reader support (labelled controls, visible focus, no colour-only status); no layout depends on hover; works at tablet width; every number says what it counts and over what period (the provisional resolution rate says so on the tile).
 
-## 6. Build order (slices; planning only, nothing here is started)
-Vertical slices, each ending with backend, screens, tests and refreshed screenshots, in this order:
+## 6. Build order (the plan of 2026-11-09)
+Since then every slice except B has been built in part or in full; B (the catalog's owner, purpose and team fields and the governance view) has not. What is missing from each is in the Status columns of section 4a. Vertical slices, each ending with backend, screens, tests and refreshed screenshots, in this order:
 
 | Slice | Contents | Depends on |
 |---|---|---|
@@ -189,6 +189,6 @@ All decisions from this document are made. Open versus commercial (D1) is deferr
 1. **One app or two:** two separate apps, Workspace and Admin (decided; section 4a).
 2. **Naming of the staff product (D2):** working name NorthCX Workspace (decision 170).
 3. **Tabs and navigation:** six left items with sub-tabs in each app (decisions 157, 168); the first Workspace release is Inbox, Approvals, Pilot, Assistants, Search and Library (decision 162).
-4. **Build order:** slice A first is the starting point once implementation begins; the order follows the implementation plan (E1, E2, E3, E5, E6, E22, E8).
+4. **Build order:** slice A first; the order follows the implementation plan (E1, E2, E3, E5, E6, E22, E8).
 5. **Figma:** the mockups are HTML and PNG; a Figma file has not been made.
 6. **Deferred on purpose:** D1, open versus commercial (blocks pricing; decision 176).
