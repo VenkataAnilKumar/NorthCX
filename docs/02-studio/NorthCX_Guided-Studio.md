@@ -82,4 +82,4 @@ The guided path is a screen over the existing engines, with two additions the au
 
 ## Limits and what is unverified
 - Nothing here has been used by a CX lead. The time a first agent takes is unknown until WP 4.8; no figure is claimed.
-- "Qualified model" results do not exist (no real-model pass has run); R9 and the second half of R7 cannot be completed honestly until one does.
+- No model has qualified: one small local model has run the shipped scenarios and passed 8 of 18 (`../09-models/NorthCX_Local-Models-Guide.md`, section 6), and no cloud model has run them. R9 and the second half of R7 cannot be completed honestly until one qualifies.
