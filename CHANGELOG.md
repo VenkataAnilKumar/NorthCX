@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Fixed (Studio opens an agent that is not live yet, 2026-12-23)
+- An agent installed from the Agent Hub, or saved as a first version, could not be opened in Studio until something was live: its versions page, editor and guided setup showed "Unknown agent", so nobody could publish it from there. They now open on the newest draft and say that nothing is live yet.
+
 ### Fixed (Quality scorecard, 2026-12-23)
 - The pass mark of a saved scorecard is kept. The API read it under the wrong name, so every saved scorecard had a pass mark of 70 whatever was sent. A scorecard saved before this fix still says 70: save it again with the pass mark you want.
 

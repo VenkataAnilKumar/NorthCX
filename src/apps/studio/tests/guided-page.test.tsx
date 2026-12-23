@@ -6,7 +6,7 @@ import Guided from "../app/guided/page";
 let query = "agent=support";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(query), useRouter: () => ({ push }) }));
-vi.mock("@northcx/api-client", async (orig) => ({ ...(await orig<typeof client>()), getLive: vi.fn(), getCatalog: vi.fn(), previewSpec: vi.fn(), saveSpec: vi.fn(), tryDraft: vi.fn(), createScenario: vi.fn(), listAgents: vi.fn(), useMe: vi.fn() }));
+vi.mock("@northcx/api-client", async (orig) => ({ ...(await orig<typeof client>()), getLiveOrDraft: vi.fn(), getCatalog: vi.fn(), previewSpec: vi.fn(), saveSpec: vi.fn(), tryDraft: vi.fn(), createScenario: vi.fn(), listAgents: vi.fn(), useMe: vi.fn() }));
 const api = vi.mocked(client);
 
 const catalog = { tools: [
@@ -17,7 +17,7 @@ const valid = (summary: string[]) => ({ valid: true, problems: [], summary, unch
 
 function setup(spec: Record<string, unknown> = { id: "support", instructions: "" }, can = true) {
   api.useMe.mockReturnValue({ me: null, failed: false, can: () => can, askForName: false });
-  api.getLive.mockResolvedValue({ spec, digest: "d1" } as never);
+  api.getLiveOrDraft.mockResolvedValue({ spec, digest: "d1" } as never);
   api.getCatalog.mockResolvedValue(catalog);
   api.previewSpec.mockImplementation(async (_id, s) => valid([`This agent answers customers.`, `Tools: ${(s as { tools?: string[] }).tools?.join(", ") ?? "none"}`]));
   api.saveSpec.mockResolvedValue({ number: 4 } as never);

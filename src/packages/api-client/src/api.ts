@@ -81,13 +81,24 @@ export const runSimulation = (mode: string, skipJudge: boolean, only?: string) =
 export interface AgentVersion { id: string; agentId: string; number: number; digest: string; author: string; note: string | null; createdAt: number; live: boolean; everReleased: boolean; spec?: unknown; specYaml?: string }
 export interface ReleaseRecord { id: string; agentId: string; environment: string; action: "publish" | "rollback"; version: number | null; previousVersion: number | null; by: string; note: string | null; gate: { satisfied?: boolean; covered?: number; required?: number }; createdAt: number; toBaseline: boolean }
 export interface LiveInfo {
-  spec: Record<string, unknown>; agentId: string; source: "release" | "baseline"; version: number | null; digest: string; release: ReleaseRecord | null; specYaml: string }
+  spec: Record<string, unknown>; agentId: string; source: "release" | "baseline" | "draft"; version: number | null; digest: string; release: ReleaseRecord | null; specYaml: string }
 export interface VersionDiff { from: number; to: number; identical: boolean; instructions: string | null; tools: { added: string[]; removed: string[] }; guardrails: Chg; input_guardrails: Chg; forced_handoff: Chg; other: Record<string, { from: unknown; to: unknown }> }
 interface Chg { added: string[]; removed: string[]; changed: string[] }
 const agentPath = (id: string) => `/v1/agents/${encodeURIComponent(id)}`;
 export const getLive = (id: string) => api<LiveInfo>(`${agentPath(id)}/live`);
 export const listVersions = (id: string) => api<{ versions: AgentVersion[] }>(`${agentPath(id)}/versions`).then((r) => r.versions);
 export const getVersionDetail = (id: string, n: number) => api<AgentVersion>(`${agentPath(id)}/versions/${n}`);
+/** What is live, or the newest draft (`source: "draft"`) for an agent that has versions and has never been released. */
+export async function getLiveOrDraft(id: string): Promise<LiveInfo> {
+  try { return await getLive(id); }
+  catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 404) throw e;
+    const newest = Math.max(0, ...(await listVersions(id)).map((v) => v.number));
+    if (!newest) throw e;
+    const v = await getVersionDetail(id, newest);
+    return { agentId: id, source: "draft", version: null, digest: v.digest, release: null, spec: v.spec as Record<string, unknown>, specYaml: v.specYaml ?? "" };
+  }
+}
 export const createVersion = (id: string, specYaml: string, by?: string, note?: string) =>
   api<AgentVersion>(`${agentPath(id)}/versions`, { method: "POST", body: JSON.stringify({ specYaml, ...(by ? { by } : {}), ...(note ? { note } : {}) }) });
 export const diffVersions = (id: string, a: number, b: number) => api<VersionDiff>(`${agentPath(id)}/versions/${a}/diff/${b}`);
