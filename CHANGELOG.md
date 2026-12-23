@@ -7,6 +7,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ### Added (NorthCX as an MCP server, 2026-12-23)
 - `POST /v1/mcp`: an outside assistant can use the staff read tools (search and read conversations, hand-offs, approvals waiting, figures, knowledge, a summary, a draft reply) over MCP with an ordinary NorthCX key. The key's role and the staff policy decide which tools it sees; results are masked and each use is audited as it is in the Pilot. Write tools are not offered, and channel keys and keys limited to some agents are refused.
 
+### Security (pypdf 7.2.0, 2026-12-23)
+- PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
+
 ## [1.0.0-rc.2] - 2026-11-23
 
 Second release candidate: everything built since rc.1 (the Agent Platform work, phases 0 to 6, and the preparation for phase 7). Release notes with the known limits: `docs/10-releases/NorthCX_Release-Notes-1.0.0-rc.2.md`. Nothing in it has been run with a real cloud model; one small local model has (see the local models guide).
