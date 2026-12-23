@@ -116,6 +116,16 @@ async def test_deleting_removes_passages_immediately(kb):
     assert await kb.delete_source("help") == 2 and await kb.get_source("help") is None and await kb.search("alpha") == []
 
 
+async def test_saving_the_same_text_says_whether_its_date_moved(kb):
+    await seeded(kb)
+    first = await kb.upsert("help", "x", "X", None, "alpha", 100.0)
+    same = await kb.upsert("help", "x", "X", None, "alpha", 100.0)
+    undated = await kb.upsert("help", "x", "X", None, "alpha", None)
+    moved = await kb.upsert("help", "x", "X", None, "alpha", 200.0)
+    assert [(r.status, r.redated) for r in (first, same, undated, moved)] == [("created", False), ("unchanged", False), ("unchanged", False), ("unchanged", True)]
+    assert moved.dated_before == 100.0 and moved.document.source_updated_at == 200.0
+
+
 async def test_freshness_uses_the_companys_update_time(kb):
     now = 100 * DAY
     await kb.create_source(Source("help", "Help", 30))
@@ -145,6 +155,25 @@ async def test_sources_listing_and_concurrent_upserts(kb):
 
 
 # ---- the agent tool ----
+async def test_a_source_can_be_renamed_and_its_freshness_limit_changed(kb):
+    now = 100 * DAY
+    made = await kb.create_source(Source("help", "Help"))
+    await kb.upsert("help", "old", "Old policy", None, "refund rules from long ago", now - 40 * DAY, now)
+    assert await kb.documents(stale_only=True, now=now) == []
+    changed = await kb.update_source("help", "Help centre", 30)
+    assert (changed.id, changed.name, changed.stale_after_days) == ("help", "Help centre", 30)
+    kept = await kb.get_source("help")
+    assert (kept.name, kept.stale_after_days, round(kept.created_at)) == ("Help centre", 30, round(made.created_at))
+    assert [d.external_id for d, _ in await kb.documents(stale_only=True, now=now)] == ["old"]  # counts for documents already there
+    await kb.update_source("help", "Help centre", None)
+    assert await kb.documents(stale_only=True, now=now) == []
+    assert await kb.update_source("nope", "X", None) is None
+    for name, days in [("  ", 30), ("x" * 201, 30), ("Help", 0), ("Help", 3651)]:
+        with pytest.raises(KnowledgeError):
+            await kb.update_source("help", name, days)
+    assert (await kb.get_source("help")).name == "Help centre"
+
+
 async def test_the_tool_returns_numbered_citations_and_flags_stale_sources():
     kb = InMemoryKnowledge()
     await kb.create_source(Source("help", "Help", 30))
@@ -189,6 +218,17 @@ def H(k=KEY):
     return {"authorization": f"Bearer {k}"}
 
 
+def test_a_new_review_date_on_the_same_text_is_audited_once():
+    c, _ = api()
+    c.post("/v1/knowledge/sources", json={"id": "help", "name": "Help", "staleAfterDays": 30}, headers=H())
+    put = lambda at: c.put("/v1/knowledge/sources/help/documents/returns", json={"title": "Returns", "text": POLICY, "sourceUpdatedAt": at}, headers=H()).json()["status"]
+    old, new = time.time() - 60 * 86400, time.time()
+    assert [put(old), put(old), put(new), put(new)] == ["created", "unchanged", "unchanged", "unchanged"]
+    reviews = [e for e in c.get("/v1/audit?limit=50", headers=H()).json()["entries"] if e["action"] == "knowledge.document.review"]
+    assert len(reviews) == 1 and reviews[0]["target"] == "help/returns"  # sending the same date again changes nothing, so it is not an event
+    assert reviews[0]["detail"] == {"reviewedAt": new, "before": old}
+
+
 def test_api_round_trip_with_audit():
     c, ac = api()
     assert c.post("/v1/knowledge/sources", json={"id": "help", "name": "Help", "staleAfterDays": 30}, headers=H()).status_code == 201
@@ -214,6 +254,22 @@ def test_api_round_trip_with_audit():
     assert actions.count("knowledge.document.put") == 1  # the unchanged re-submit is not an event
 
 
+def test_api_changes_a_source_with_audit():
+    c, _ = api()
+    c.post("/v1/knowledge/sources", json={"id": "help", "name": "Help", "staleAfterDays": 30}, headers=H())
+    url = "/v1/knowledge/sources/help"
+    r = c.put(url, json={"name": "Help centre", "staleAfterDays": None}, headers=H())
+    assert r.status_code == 200 and (r.json()["name"], r.json()["staleAfterDays"]) == ("Help centre", None)
+    assert c.get("/v1/knowledge/sources", headers=H()).json()["sources"][0]["name"] == "Help centre"
+    assert c.put(url, json={"name": "Help centre", "staleAfterDays": None}, headers=H()).status_code == 200  # nothing changed: no event
+    assert c.put(url, json={"name": "Help"}, headers=H()).status_code in (400, 422)  # a missing limit is refused, not read as "none"
+    assert c.put(url, json={"name": "Help", "staleAfterDays": 0}, headers=H()).status_code == 400
+    assert c.put("/v1/knowledge/sources/nope", json={"name": "X", "staleAfterDays": None}, headers=H()).status_code == 404
+    events = [e for e in c.get("/v1/audit?limit=50", headers=H()).json()["entries"] if e["action"] == "knowledge.source.update"]
+    assert len(events) == 1
+    assert events[0]["detail"] == {"before": {"name": "Help", "staleAfterDays": 30}, "after": {"name": "Help centre", "staleAfterDays": None}}
+
+
 def test_api_permissions():
     c, ac = api()
     loop = asyncio.new_event_loop()
@@ -224,6 +280,8 @@ def test_api_permissions():
         k = key(role, role)
         assert (c.get("/v1/knowledge/search?q=x", headers=H(k)).status_code == 200) is can_read, role
         w = c.put("/v1/knowledge/sources/s/documents/d", json={"title": "T", "text": "some text"}, headers=H(k)).status_code
+        assert (w == 200) is can_write, (role, w)
+        w = c.put("/v1/knowledge/sources/s", json={"name": f"S {role}", "staleAfterDays": 9}, headers=H(k)).status_code
         assert (w == 200) is can_write, (role, w)
     token = c.post("/v1/chat-tokens", json={"sessionId": "x"}, headers=H()).json()["token"]
     assert c.get("/v1/knowledge/search?q=x", headers=H(token)).status_code == 403

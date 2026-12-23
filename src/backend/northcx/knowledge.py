@@ -6,7 +6,7 @@ import math
 import re
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
@@ -77,6 +77,8 @@ class Passage:
 class UpsertResult:
     document: Document
     status: str  # created | updated | unchanged
+    redated: bool = False  # the text is unchanged but the date it was last known to be right moved
+    dated_before: float | None = None  # that date before the change
 
 
 def is_stale(doc: Document, stale_after_days: int | None, now: float | None = None) -> bool:
@@ -139,6 +141,7 @@ class KnowledgeStore(Protocol):
     async def create_source(self, source: Source) -> Source: ...
     async def get_source(self, source_id: str) -> Source | None: ...
     async def list_sources(self) -> list[Source]: ...
+    async def update_source(self, source_id: str, name: str, stale_after_days: int | None) -> Source | None: ...
     async def upsert(self, source_id: str, external_id: str, title: str, url: str | None, text: str,
                      source_updated_at: float | None, now: float | None = None) -> UpsertResult: ...
     async def get_document(self, source_id: str, external_id: str) -> tuple[Document, str, bool] | None: ...  # (document, text, text_was_rebuilt)
@@ -161,6 +164,13 @@ def _prepare(source: Source | None, source_id: str, external_id: str, title: str
         raise KnowledgeError(f"document is larger than {MAX_DOCUMENT_CHARS} characters")
 
 
+def check_source_settings(name: str, stale_after_days: int | None) -> None:
+    if not name.strip() or len(name) > 200:
+        raise KnowledgeError("name must be 1-200 characters")
+    if stale_after_days is not None and not 1 <= stale_after_days <= 3650:
+        raise KnowledgeError("stale_after_days must be between 1 and 3650")
+
+
 class InMemoryKnowledge:
     """BM25-style ranking over passages. Fine for development and tests and for small collections."""
 
@@ -175,12 +185,18 @@ class InMemoryKnowledge:
             raise KnowledgeError("source id must be 1-200 characters: letters, digits and . _ : / -")
         if source.id in self.sources:
             raise KnowledgeError(f"Source '{source.id}' already exists")
-        if not source.name.strip() or len(source.name) > 200:
-            raise KnowledgeError("name must be 1-200 characters")
-        if source.stale_after_days is not None and not 1 <= source.stale_after_days <= 3650:
-            raise KnowledgeError("stale_after_days must be between 1 and 3650")
+        check_source_settings(source.name, source.stale_after_days)
         self.sources[source.id] = source
         return source
+
+    async def update_source(self, source_id: str, name: str, stale_after_days: int | None) -> Source | None:
+        """Change a source's name and freshness limit; None when there is no such source."""
+        check_source_settings(name, stale_after_days)
+        old = self.sources.get(source_id)
+        if old is None:
+            return None
+        self.sources[source_id] = replace(old, name=name, stale_after_days=stale_after_days)
+        return self.sources[source_id]
 
     async def get_source(self, source_id: str) -> Source | None:
         return self.sources.get(source_id)
@@ -194,10 +210,11 @@ class InMemoryKnowledge:
         h = content_hash(title, url, text)
         old = self.docs.get((source_id, external_id))
         if old and old.content_hash == h:
+            before = old.source_updated_at
             if source_updated_at is not None:
                 old.source_updated_at = source_updated_at  # freshness can change without the text changing
             old.text = old.text or text
-            return UpsertResult(old, "unchanged")
+            return UpsertResult(old, "unchanged", old.source_updated_at != before, before)
         parts = chunk_text(text)
         doc = Document(source_id, external_id, title.strip(), url, h, len(parts), source_updated_at, now, id=old.id if old else uuid.uuid4().hex, text=text)
         self.docs[(source_id, external_id)] = doc

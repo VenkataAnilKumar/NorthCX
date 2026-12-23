@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request
 from northcx.access import Identity
 from northcx.api.common import _err
 from northcx.api.deps import AppDeps
-from northcx.api.models import CrawlBody, DocumentBody, EnabledBody, ScheduleBody, SourceBody
+from northcx.api.models import CrawlBody, DocumentBody, EnabledBody, ScheduleBody, SourceBody, SourceSettingsBody
 from northcx.crawler import CrawlConfig, CrawlRefused
 from northcx.ingest import extract as extract_file, IngestError
 from northcx.knowledge import KnowledgeError, Source
@@ -39,6 +39,21 @@ def register(app: FastAPI, d: AppDeps) -> None:
             return _err(400 if "already exists" not in str(e) else 409, "bad_request" if "already exists" not in str(e) else "conflict", str(e))
         await record(request, "knowledge.source.create", s.id, name=s.name)
         return {"id": s.id, "name": s.name, "staleAfterDays": s.stale_after_days}
+
+    @app.put("/v1/knowledge/sources/{source_id}")
+    async def kb_update_source(source_id: str, body: SourceSettingsBody, request: Request) -> Any:
+        """Change a source's name and how long its documents stay fresh. Its id and documents stay as they are."""
+        old = await kb.get_source(source_id)
+        try:
+            s = await kb.update_source(source_id, body.name, body.stale_after_days)
+        except KnowledgeError as e:
+            return _err(400, "bad_request", str(e))
+        if old is None or s is None:
+            return _err(404, "not_found", "Unknown source")
+        before, after = ({"name": x.name, "staleAfterDays": x.stale_after_days} for x in (old, s))
+        if before != after:
+            await record(request, "knowledge.source.update", s.id, before=before, after=after)
+        return {"id": s.id, **after, "createdAt": s.created_at}
 
     @app.delete("/v1/knowledge/sources/{source_id}")
     async def kb_delete_source(source_id: str, request: Request) -> Any:
@@ -153,6 +168,8 @@ def register(app: FastAPI, d: AppDeps) -> None:
             await record(request, "knowledge.document.put", f"{source_id}/{external_id}", status=r.status, chunks=r.document.chunks)
             if regression is not None:
                 regression.trigger(f"document {source_id}/{external_id} {r.status}")
+        elif r.redated:  # someone vouched for the text again: agents stop being told it is out of date
+            await record(request, "knowledge.document.review", f"{source_id}/{external_id}", reviewedAt=r.document.source_updated_at, before=r.dated_before)
         return {"status": r.status, "document": r.document.to_dict()}
 
     @app.delete("/v1/knowledge/sources/{source_id}/documents/{external_id:path}")

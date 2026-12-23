@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from northcx.db.tenant_sql import POLICY_SQL, TENANT_DEFAULT_SQL
 from northcx.db.stores._base import _Base
-from northcx.knowledge import _prepare, chunk_text, content_hash, Document, is_stale, KnowledgeError, Passage, Source, tokens, UpsertResult, valid_id
+from northcx.knowledge import _prepare, check_source_settings, chunk_text, content_hash, Document, is_stale, KnowledgeError, Passage, Source, tokens, UpsertResult, valid_id
 
 
 def _hnsw_ddl(dim: int) -> str:
@@ -29,16 +29,20 @@ class PgKnowledge(_Base):
     async def create_source(self, source: Source) -> Source:
         if not valid_id(source.id):
             raise KnowledgeError("source id must be 1-200 characters: letters, digits and . _ : / -")
-        if not source.name.strip() or len(source.name) > 200:
-            raise KnowledgeError("name must be 1-200 characters")
-        if source.stale_after_days is not None and not 1 <= source.stale_after_days <= 3650:
-            raise KnowledgeError("stale_after_days must be between 1 and 3650")
+        check_source_settings(source.name, source.stale_after_days)
         async with self._sm.begin() as s:
             r = await s.execute(text("insert into knowledge_sources (id, name, stale_after_days, created_at) values (:i, :n, :d, :c) on conflict do nothing returning id"),
                                 {"i": source.id, "n": source.name, "d": source.stale_after_days, "c": source.created_at})
             if r.first() is None:
                 raise KnowledgeError(f"Source '{source.id}' already exists")
         return source
+
+    async def update_source(self, source_id: str, name: str, stale_after_days: int | None) -> Source | None:
+        check_source_settings(name, stale_after_days)
+        async with self._sm.begin() as s:
+            r = (await s.execute(text("update knowledge_sources set name = :n, stale_after_days = :d where id = :i returning *"),
+                                 {"i": source_id, "n": name, "d": stale_after_days})).first()
+        return self._src(r) if r else None
 
     @staticmethod
     def _src(r: Any) -> Source:
@@ -65,11 +69,12 @@ class PgKnowledge(_Base):
             old = (await s.execute(text("select * from knowledge_documents where source_id = :s and external_id = :e"),
                                    {"s": source_id, "e": external_id})).first()
             if old and old.content_hash == h:
+                before = old.source_updated_at
                 await s.execute(text("update knowledge_documents set body = coalesce(body, :b) where id = :i"), {"b": text_, "i": old.id})  # keep the text once we have it
                 if source_updated_at is not None:
                     await s.execute(text("update knowledge_documents set source_updated_at = :u where id = :i"), {"u": source_updated_at, "i": old.id})
                     old = (await s.execute(text("select * from knowledge_documents where id = :i"), {"i": old.id})).first()
-                return UpsertResult(self._doc(old), "unchanged")
+                return UpsertResult(self._doc(old), "unchanged", old.source_updated_at != before, before)
             doc_id = old.id if old else uuid.uuid4().hex
             if old:
                 await s.execute(text("delete from knowledge_chunks where document_id = :i"), {"i": doc_id})

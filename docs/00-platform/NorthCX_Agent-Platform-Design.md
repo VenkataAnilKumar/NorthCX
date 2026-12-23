@@ -1,6 +1,6 @@
 # NorthCX Agent Platform: Design of Chat, Studio, Integrations and Automations
 
-Status: **Plan** (proposal, nothing here is built). Updated: 2026-11-18. Master for: the design of the four platform modules (Chat, Agent Studio, Integrations, Automations) and the Agent API and tool gateway beneath them. The staff Workspace and packaged CX agents are later products on this API and are out of scope here.
+Status: **Partly built**: phases 0 to 6 of `../12-project/NorthCX_Agent-Platform-Plan.md` are built, except the work packages its progress table marks blocked or deferred (vendor connectors among them). Sections 2b, 3 and 13 describe the repository as it was on 2026-11-18, before that work. Updated: 2026-12-23. Master for: the design of the four platform modules (Chat, Agent Studio, Integrations, Automations) and the Agent API and tool gateway beneath them. The staff Workspace and packaged CX agents are later products on this API and are out of scope here.
 
 ## 1. Purpose and approach
 
@@ -237,7 +237,7 @@ Decided: first customers self-host; Studio is for non-engineers (section 1a).
 
 ## 12. What is not verified
 
-All competitor and project facts above come from search summaries and vendor pages. Nothing here has been prototyped. Before building, verify: the AG-UI interrupt and resume shape, assistant-ui's AG-UI runtime, MCP tool annotations and the 2026-07-28 authorization changes, and Activepieces embedding.
+All competitor and project facts above come from search summaries and vendor pages. What has been built and checked since is in the plan's progress table; the AG-UI wire shape is built but still unverified against the specification (`../01-chat/NorthCX_AG-UI-Check.md`). The list to verify before building, as written on 2026-11-18: the AG-UI interrupt and resume shape, assistant-ui's AG-UI runtime, MCP tool annotations and the 2026-07-28 authorization changes, and Activepieces embedding.
 
 ## 13. Priorities (feature review, 2026-11-18)
 
