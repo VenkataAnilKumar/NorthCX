@@ -4,6 +4,9 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Changed (README with a recorded demo, 2026-12-23)
+- The README is shorter and starts with a recording of the real product: a refund waiting for approval, a person taking over a conversation, and a failed test keeping Publish locked. The recordings and a 55-second video are in `docs/assets/demo/`. The banner is animated, stands still for people who ask for reduced motion, and no longer says the product is built on one AI provider.
+
 ### Security (pypdf 7.2.0, 2026-12-23)
 - PDF reading uses `pypdf` 7.2.0: 7.0.0 has a published vulnerability (CVE-2026-150312). Installs without the lock file now need 7.2 or later too. No other package changed.
 
